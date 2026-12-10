@@ -63,6 +63,7 @@ output:
   static_pointcloud: True
   point_cloud_viewer: False
   segmentation_threshold: 0.16
+  # dynamic_w1: 0.5 # uncomment to run without the interactive prompt
   mesh_recon: True
   mesh_resolution: 0.2
   # mesh_res: 5 # mesh grid size = voxel_size/(res-1)

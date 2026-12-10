@@ -83,9 +83,9 @@ Following [4DNDF](git@github.com:PRBonn/4dNDF.git), we use [KTH_DynamicMap_Bench
 Download the data from the official link [here](https://zenodo.org/records/8160051) and unzip it to our data folder as:
 
 ```
-./4dNDF/
-└── data/
-    └── KTH_dynamic/
+./UN3-Mapping/
+└── KTH_dynamic/
+    └── data/
             ├── 00/
             │   ├── gt_cloud.pcd
             │   ├── pcd/
@@ -98,40 +98,40 @@ Download the data from the official link [here](https://zenodo.org/records/81600
             └── translations/
 ```
 
-The benchmark doesn't explicitly provide the pose files, so we extract poses from the data and store them in the `data/translations/` folder.
+The benchmark doesn't explicitly provide the pose files, so we extract poses from the data and store them in the `KTH_dynamic/data/translations/` folder (see `pose_path` in `config/kth_*.yaml`).
 
 For evaluating, you need to clone (to somewhere you like) and compile the [KTH_DynamicMap_Benchmark](https://github.com/KTH-RPL/DynamicMap_Benchmark) 's repo. The following commands should work if you have ROS-full installed on your machine.
 
 ```
 git clone --recurse-submodules https://github.com/KTH-RPL/DynamicMap_Benchmark.git
-cd DynamicMap_Benchmark/script
+cd DynamicMap_Benchmark/scripts
 mkdir build && cd build
-camke ..
+cmake ..
 make
 ```
 
 Or check the guidance from the benchmark [here](https://github.com/KTH-RPL/DynamicMap_Benchmark/tree/master/methods).
 
-Then, copy the Python file from `4dNDF/eval/evaluate_single_kth.py` to `/path/to/DynamicMap_Benchmark/scripts/py/eval/`
+Then, copy the Python file from `eval/evaluate_single_kth.py` to `/path/to/DynamicMap_Benchmark/scripts/py/eval/`
 
 Take sequence 00 as an example. Run:
 
 ```
-python static_mapping.py config/kth/00.yaml
+python run_batch_mapping.py config/kth_00.yaml
 ```
 
-After training, the static point cloud can be found here: `data/kth/00/static_points.pcd`
+After training, the script asks for the weight `w1` and the segmentation threshold. To run without the prompt, set `dynamic_w1` in the `output` section of the config; `segmentation_threshold` is then used as the threshold. The static point cloud is saved to `experiments/kth/00/static_output_w1_{w1}_thresh_{threshold}.pcd`.
 
-To evaluate it, run ( change the `/your/path/to` and `/path/to` to the correct path):
+Copy this file into the sequence folder (next to `gt_cloud.pcd`). To evaluate it, run ( change the `/your/path/to` and `/path/to` to the correct path):
 
 ```
 cd /your/path/to/DynamicMap_Benchmark/scripts/build/
-./export_eval_pcd  /path/to/4dNDF/data/KTH_dynamic/00 static_points.pcd 0.05
+./export_eval_pcd  /path/to/KTH_dynamic/data/00 static_output_w1_0.5_thresh_0.16.pcd 0.05
 ```
 It will generate the eval point cloud. Finally, Run:
 
 ```
-python /your/path/to/DynamicMap_Benchmark/scripts/py/eval/evaluate_single_kth.py /path/to/4dNDF/data/KTH_dynamic/00
+python /your/path/to/DynamicMap_Benchmark/scripts/py/eval/evaluate_single_kth.py /path/to/KTH_dynamic/data/00
 ```
 to check the number. For other sequences, we need to change all the `00` to `05`,` av2`, or `semindoor`. You can organize the commands as a bash script to make it more convenient.
 

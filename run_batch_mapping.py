@@ -203,11 +203,17 @@ def batch_mapping(config: Config):
         while True:
             try:
                 # input weight and threshold
-                w1 = float(input("Enter weight w1 (0-1, e.g., 0.5): "))
-                threshold = float(input("Enter segmentation threshold (e.g., 0.16): "))
+                if config.dynamic_w1 is not None:
+                    w1 = float(config.dynamic_w1)
+                    threshold = float(config.segmentation_threshold)
+                else:
+                    w1 = float(input("Enter weight w1 (0-1, e.g., 0.5): "))
+                    threshold = float(input("Enter segmentation threshold (e.g., 0.16): "))
                 # uncer_thre = float(input("Enter uncer threshold (e.g., 0.1): "))
                 uncer_thre = 0.5
                 if not (0 <= w1 <= 1):
+                    if config.dynamic_w1 is not None:
+                        raise ValueError("dynamic_w1 must be between 0 and 1")
                     print("w1 must be between 0 and 1. Try again.")
                     continue
                 print("uncer_max = ", uncer_max)
@@ -258,6 +264,8 @@ def batch_mapping(config: Config):
                 total_static_ps = torch.tensor([], device='cuda')
                 # total_dynamic_ps = torch.tensor([], device='cuda')
                 total_uncer_ps = torch.tensor([], device='cuda')
+                if config.dynamic_w1 is not None:
+                    break
                 # next input
                 continue
 
@@ -265,6 +273,8 @@ def batch_mapping(config: Config):
                 print("Exiting interactive mode.")
                 break
             except Exception as e:
+                if config.dynamic_w1 is not None:
+                    raise
                 print(f"Error: {e}. Try again.")
 
 if __name__ == "__main__":
