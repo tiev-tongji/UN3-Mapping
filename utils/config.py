@@ -107,6 +107,7 @@ class Config:
 
         # output
         self.segmentation_threshold: float = 0.16
+        self.dynamic_w1 = None # if set, skip the w1/threshold prompt and use segmentation_threshold
         self.static_pointcloud: bool = False
         self.point_cloud_viewer: bool = False
         self.mesh_recon: bool = False
@@ -210,6 +211,7 @@ class Config:
 
         # output
         self.segmentation_threshold = config_args["output"]["segmentation_threshold"]
+        self.dynamic_w1 = config_args["output"].get("dynamic_w1", None)
         self.static_pointcloud = config_args["output"]["static_pointcloud"]
         self.point_cloud_viewer =config_args["output"]["point_cloud_viewer"]
         self.mesh_recon = config_args["output"]["mesh_recon"]
